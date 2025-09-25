@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Path Explorer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(to right, #4361ee, #3a0ca3);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* Search and Filter Styles */
+        .search-filter-container {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .search-box input:focus {
+            border-color: #4361ee;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+        
+        .filter-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-dropdown {
+            position: relative;
+        }
+        
+        .filter-dropdown select {
+            padding: 12px 40px 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 1rem;
+            background-color: white;
+            appearance: none;
+            cursor: pointer;
+            min-width: 180px;
+            transition: all 0.3s;
+        }
+        
+        .filter-dropdown select:focus {
+            border-color: #4361ee;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .filter-dropdown::after {
+            content: '\f078';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #888;
+        }
+        
+        .clear-filters {
+            background: #f0f0f0;
+            color: #555;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .clear-filters:hover {
+            background: #e0e0e0;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: #666;
+            display: none;
+        }
+        
+        .education-section {
+            margin-bottom: 40px;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: #3a0ca3;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: #7209b7;
+        }
+        
+        .interest-category {
+            margin-bottom: 30px;
+        }
+        
+        .category-title {
+            font-size: 1.4rem;
+            color: #7209b7;
+            margin: 20px 0 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .category-title i {
+            margin-right: 8px;
+        }
+        
+        .careers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .career-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 4px solid #4361ee;
+        }
+        
+        .career-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .career-title {
+            font-size: 1.3rem;
+            color: #3a0ca3;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .career-title i {
+            margin-right: 8px;
+            color: #7209b7;
+        }
+        
+        .career-description {
+            margin-bottom: 15px;
+            color: #555;
+        }
+        
+        .path-btn {
+            display: inline-block;
+            background: linear-gradient(to right, #4361ee, #3a0ca3);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .path-btn:hover {
+            background: linear-gradient(to right, #3a0ca3, #7209b7);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #7209b7;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+        
+        .back-to-top:hover {
+            background: #3a0ca3;
+            transform: translateY(-3px);
+        }
+        
+        @media (max-width: 768px) {
+            .careers-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .search-filter-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            .filter-section {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#" class="back-to-top"><i class="fas fa-arrow-up"></i></a>
+
+    <div class="container">
+        <header>
+            <h1>Career Path Explorer</h1>
+            <p class="subtitle">Discover career options based on your education level and interests</p>
+        </header>
+
+        <!-- Search and Filter Section -->
+        <div class="search-filter-container">
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="searchInput" placeholder="Search for careers...">
+            </div>
+            <div class="filter-section">
+                <div class="filter-dropdown">
+                    <select id="educationFilter">
+                        <option value="all">All Education Levels</option>
+                        <option value="10th">10th Grade</option>
+                        <option value="12th">12th Grade</option>
+                        <option value="diploma">Diploma</option>
+                        <option value="bachelors">Bachelor's Degree</option>
+                        <option value="masters">Master's Degree</option>
+                        <option value="phd">PhD</option>
+                    </select>
+                </div>
+                <div class="filter-dropdown">
+                    <select id="interestFilter">
+                        <option value="all">All Interests</option>
+                        <option value="science">Science</option>
+                        <option value="coding">Coding</option>
+                        <option value="business">Business</option>
+                        <option value="health">Health</option>
+                    </select>
+                </div>
+                <button class="clear-filters" id="clearFilters">Clear Filters</button>
+            </div>
+        </div>
+
+        <div class="no-results" id="noResults">
+            <i class="fas fa-search fa-3x" style="margin-bottom: 15px;"></i>
+            <p>No careers match your search criteria. Try adjusting your filters or search terms.</p>
+        </div>
+
+        <!-- 10th Grade Section -->
+        <section class="education-section" data-education="10th">
+            <h2 class="section-title"><i class="fas fa-graduation-cap"></i> 10th Grade Career Paths</h2>
+            
+            <div class="interest-category" data-interest="science">
+                <h3 class="category-title"><i class="fas fa-flask"></i> Science</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-vial"></i> Lab Assistant</h4>
+                        <p class="career-description">Supports scientists and researchers by preparing experiments, maintaining equipment, and recording data in laboratory settings.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-pills"></i> Pharmacy Assistant</h4>
+                        <p class="career-description">Assists pharmacists with dispensing medications, managing inventory, and providing customer service in pharmacy settings.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-user-md"></i> Medical Assistant</h4>
+                        <p class="career-description">Performs administrative and clinical tasks to support physicians and other health professionals in medical offices.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interest-category" data-interest="coding">
+                <h3 class="category-title"><i class="fas fa-code"></i> Coding</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-desktop"></i> Computer Operator</h4>
+                        <p class="career-description">Monitors and controls computer systems, performs routine maintenance, and ensures smooth operation of IT infrastructure.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-headset"></i> IT Support Trainee</h4>
+                        <p class="career-description">Learns to troubleshoot hardware and software issues, provide technical assistance, and maintain computer systems.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interest-category" data-interest="business">
+                <h3 class="category-title"><i class="fas fa-chart-line"></i> Business</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-shopping-cart"></i> Sales Assistant</h4>
+                        <p class="career-description">Supports sales teams with customer service, order processing, and administrative tasks in retail or corporate settings.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-store"></i> Retail Manager Trainee</h4>
+                        <p class="career-description">Learns store operations, inventory management, and team leadership skills in preparation for retail management roles.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 12th Grade Section -->
+        <section class="education-section" data-education="12th">
+            <h2 class="section-title"><i class="fas fa-user-graduate"></i> 12th Grade Career Paths</h2>
+            
+            <div class="interest-category" data-interest="coding">
+                <h3 class="category-title"><i class="fas fa-code"></i> Coding</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-laptop-code"></i> Junior Web Developer</h4>
+                        <p class="career-description">Creates and maintains websites using programming languages like HTML, CSS, and JavaScript under supervision of senior developers.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-bug"></i> Software Tester</h4>
+                        <p class="career-description">Tests software applications to identify bugs, ensure quality, and verify that programs work as intended before release.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interest-category" data-interest="health">
+                <h3 class="category-title"><i class="fas fa-heartbeat"></i> Health</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-teeth"></i> Dental Hygienist</h4>
+                        <p class="career-description">Cleans teeth, examines patients for oral diseases, and provides preventive dental care under the supervision of a dentist.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-x-ray"></i> Radiologic Technologist</h4>
+                        <p class="career-description">Performs diagnostic imaging examinations like X-rays, CT scans, and MRIs to help physicians diagnose medical conditions.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diploma Section -->
+        <section class="education-section" data-education="diploma">
+            <h2 class="section-title"><i class="fas fa-file-certificate"></i> Diploma Career Paths</h2>
+            
+            <div class="interest-category" data-interest="coding">
+                <h3 class="category-title"><i class="fas fa-code"></i> Coding</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-globe"></i> Web Developer</h4>
+                        <p class="career-description">Designs, builds, and maintains websites and web applications using various programming languages and frameworks.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-code"></i> Software Developer</h4>
+                        <p class="career-description">Creates computer applications and systems by writing, testing, and debugging code to meet user needs.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-network-wired"></i> Network Administrator</h4>
+                        <p class="career-description">Installs, configures, and maintains an organization's computer networks, ensuring reliable connectivity and security.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-headset"></i> IT Support Specialist</h4>
+                        <p class="career-description">Provides technical assistance to computer users, resolves issues with hardware, software, and networks.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interest-category" data-interest="business">
+                <h3 class="category-title"><i class="fas fa-briefcase"></i> Business</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-building"></i> Office Manager</h4>
+                        <p class="career-description">Oversees administrative activities, manages staff, coordinates operations, and ensures efficient office functioning.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-chart-line"></i> Sales Manager</h4>
+                        <p class="career-description">Leads sales teams, develops strategies to meet revenue targets, and builds relationships with key clients.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bachelor's Degree Section -->
+        <section class="education-section" data-education="bachelors">
+            <h2 class="section-title"><i class="fas fa-university"></i> Bachelor's Degree Career Paths</h2>
+            
+            <div class="interest-category" data-interest="coding">
+                <h3 class="category-title"><i class="fas fa-code"></i> Coding</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-cogs"></i> Software Engineer</h4>
+                        <p class="career-description">Designs, develops, and tests software systems using engineering principles and programming languages.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-database"></i> Data Engineer</h4>
+                        <p class="career-description">Develops, constructs, tests, and maintains architectures like databases and large-scale processing systems.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="interest-category" data-interest="health">
+                <h3 class="category-title"><i class="fas fa-stethoscope"></i> Health</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-user-nurse"></i> Registered Nurse</h4>
+                        <p class="career-description">Provides patient care, educates patients about health conditions, and provides advice and emotional support.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-user-md"></i> Pharmacist</h4>
+                        <p class="career-description">Dispenses prescription medications, provides expertise on drug use, and advises patients on health issues.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Master's Degree Section -->
+        <section class="education-section" data-education="masters">
+            <h2 class="section-title"><i class="fas fa-mastercard"></i> Master's Degree Career Paths</h2>
+            
+            <div class="interest-category" data-interest="coding">
+                <h3 class="category-title"><i class="fas fa-code"></i> Coding</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-archway"></i> Senior Software Architect</h4>
+                        <p class="career-description">Designs high-level software solutions, makes technical decisions, and guides development teams on complex projects.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-robot"></i> AI/Machine Learning Engineer</h4>
+                        <p class="career-description">Develops artificial intelligence models and machine learning systems to solve complex problems and automate tasks.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PhD Section -->
+        <section class="education-section" data-education="phd">
+            <h2 class="section-title"><i class="fas fa-user-graduate"></i> PhD Career Paths</h2>
+            
+            <div class="interest-category" data-interest="coding">
+                <h3 class="category-title"><i class="fas fa-code"></i> Coding</h3>
+                <div class="careers-grid">
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-brain"></i> Research Scientist (AI/ML)</h4>
+                        <p class="career-description">Conducts advanced research in artificial intelligence and machine learning, developing new algorithms and theories.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                    <div class="career-card">
+                        <h4 class="career-title"><i class="fas fa-laptop-code"></i> Chief Technology Officer</h4>
+                        <p class="career-description">Leads technology strategy, oversees technical teams, and makes executive decisions about technology investments.</p>
+                        <button class="path-btn">View Career Path</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>Career Path Explorer &copy; 2023 | Explore your future career possibilities</p>
+    </footer>
+
+    <script>
+        // Back to top button functionality
+        document.querySelector('.back-to-top').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Show/hide back to top button based on scroll position
+        window.addEventListener('scroll', function() {
+            const backToTopButton = document.querySelector('.back-to-top');
+            if (window.pageYOffset > 300) {
+                backToTopButton.style.display = 'flex';
+            } else {
+                backToTopButton.style.display = 'none';
+            }
+        });
+        
+        // Add click handlers for path buttons (placeholder for now)
+        document.querySelectorAll('.path-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                alert('Career path details will be implemented here. You can add links to detailed career pages.');
+            });
+        });
+
+        // Search and Filter Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const educationFilter = document.getElementById('educationFilter');
+            const interestFilter = document.getElementById('interestFilter');
+            const clearFiltersBtn = document.getElementById('clearFilters');
+            const noResultsMessage = document.getElementById('noResults');
+            
+            // Function to filter careers
+            function filterCareers() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const selectedEducation = educationFilter.value;
+                const selectedInterest = interestFilter.value;
+                
+                let visibleSections = 0;
+                let visibleCategories = 0;
+                let visibleCards = 0;
+                
+                // Loop through all education sections
+                document.querySelectorAll('.education-section').forEach(section => {
+                    const educationLevel = section.getAttribute('data-education');
+                    let sectionVisible = false;
+                    
+                    // Check if section matches education filter
+                    if (selectedEducation === 'all' || selectedEducation === educationLevel) {
+                        // Loop through interest categories in this section
+                        section.querySelectorAll('.interest-category').forEach(category => {
+                            const interestType = category.getAttribute('data-interest');
+                            let categoryVisible = false;
+                            
+                            // Check if category matches interest filter
+                            if (selectedInterest === 'all' || selectedInterest === interestType) {
+                                // Loop through career cards in this category
+                                category.querySelectorAll('.career-card').forEach(card => {
+                                    const title = card.querySelector('.career-title').textContent.toLowerCase();
+                                    const description = card.querySelector('.career-description').textContent.toLowerCase();
+                                    
+                                    // Check if card matches search term
+                                    if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                                        card.style.display = 'block';
+                                        visibleCards++;
+                                        categoryVisible = true;
+                                    } else {
+                                        card.style.display = 'none';
+                                    }
+                                });
+                                
+                                // Show/hide category based on visible cards
+                                if (categoryVisible) {
+                                    category.style.display = 'block';
+                                    visibleCategories++;
+                                    sectionVisible = true;
+                                } else {
+                                    category.style.display = 'none';
+                                }
+                            } else {
+                                category.style.display = 'none';
+                            }
+                        });
+                        
+                        // Show/hide section based on visible categories
+                        if (sectionVisible) {
+                            section.style.display = 'block';
+                            visibleSections++;
+                        } else {
+                            section.style.display = 'none';
+                        }
+                    } else {
+                        section.style.display = 'none';
+                    }
+                });
+                
+                // Show/hide no results message
+                if (visibleCards === 0) {
+                    noResultsMessage.style.display = 'block';
+                } else {
+                    noResultsMessage.style.display = 'none';
+                }
+            }
+            
+            // Event listeners for search and filter changes
+            searchInput.addEventListener('input', filterCareers);
+            educationFilter.addEventListener('change', filterCareers);
+            interestFilter.addEventListener('change', filterCareers);
+            
+            // Clear filters functionality
+            clearFiltersBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                educationFilter.value = 'all';
+                interestFilter.value = 'all';
+                filterCareers();
+            });
+        });
+    </script>
+</body>
+</html>

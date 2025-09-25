@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M.Tech Roadmap - Career Saathi</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6fb;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+    .timeline {
+      position: relative;
+      max-width: 900px;
+      margin: 3rem auto;
+      padding: 0 1rem;
+    }
+    .timeline::after {
+      content: '';
+      position: absolute;
+      width: 6px;
+      background: #185a9d;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      margin-left: -3px;
+    }
+    .container {
+      padding: 1.5rem;
+      position: relative;
+      width: 50%;
+    }
+    .left {
+      left: 0;
+    }
+    .right {
+      left: 50%;
+    }
+    .content {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+    .content:hover {
+      transform: translateY(-5px);
+    }
+    .container::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      right: -10px;
+      background: #43cea2;
+      border: 4px solid white;
+      top: 20px;
+      border-radius: 50%;
+      z-index: 1;
+    }
+    .right::after {
+      left: -10px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #185a9d;
+    }
+    @media screen and (max-width: 768px) {
+      .timeline::after {
+        left: 30px;
+      }
+      .container {
+        width: 100%;
+        padding-left: 60px;
+        padding-right: 25px;
+      }
+      .container::after {
+        left: 15px;
+      }
+      .right {
+        left: 0%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>M.Tech Roadmap in India</h1>
+    <p>Your step-by-step guide from entrance to career</p>
+  </header>
+
+  <div class="timeline">
+
+    <div class="container left">
+      <div class="content">
+        <h2>Step 1: Entrance Exams</h2>
+        <p>Prepare for national exams like <b>GATE</b>, or state-level entrances. A strong score is crucial for top IITs, NITs, and central universities.</p>
+      </div>
+    </div>
+
+    <div class="container right">
+      <div class="content">
+        <h2>Step 2: Admissions</h2>
+        <p>Apply through <b>CCMT counselling</b> or institute-specific processes. Choose specialization wisely based on career goals (e.g., AI, VLSI, Thermal Engg).</p>
+      </div>
+    </div>
+
+    <div class="container left">
+      <div class="content">
+        <h2>Year 1: Core Courses & Research Basics</h2>
+        <p>Learn advanced subjects in your specialization. Explore <b>research methodologies</b> and select your thesis/project domain.</p>
+      </div>
+    </div>
+
+    <div class="container right">
+      <div class="content">
+        <h2>Year 2: Thesis, Projects & Internships</h2>
+        <p>Work on <b>dissertation/thesis</b>, publish research papers, and pursue internships in R&D labs, PSUs, or top companies.</p>
+      </div>
+    </div>
+
+    <div class="container left">
+      <div class="content">
+        <h2>Placements & Higher Studies</h2>
+        <p>Secure jobs in <b>academia, PSUs, corporate R&D, or software companies</b>. Alternatively, pursue <b>PhD</b> or research abroad.</p>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

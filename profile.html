@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My Profile - Career Saathi</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* Inheriting all styles from homepage.html for consistency */
+    :root{
+      --accent-1: #4facfe;
+      --accent-2: #00f2fe;
+      --accent-3: #667eea;
+      --accent-4: #764ba2;
+      --card-bg: #ffffff;
+      --muted: #6b7280;
+      --page-bg: linear-gradient(135deg, #f5f7fa 0%, #eef2ff 100%);
+      --shadow: 0 8px 24px rgba(16,24,40,0.08);
+      --shadow-hover: 0 12px 32px rgba(16,24,40,0.15);
+      --radius: 16px;
+      --transition: all 0.3s ease;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; font-family:"Poppins",sans-serif; background:var(--page-bg); color:#0f172a; line-height:1.6;}
+    a{color:inherit; text-decoration:none}
+
+    /* NAV */
+    .navbar{
+      display:flex; align-items:center; justify-content:space-between; gap:1rem;
+      padding:1rem 2rem; background:linear-gradient(90deg,var(--accent-3),var(--accent-4));
+      color:white; position:sticky; top:0; z-index:40;
+      box-shadow:0 6px 18px rgba(11,42,73,0.12);
+      transition: var(--transition);
+    }
+    .navbar .logo{font-weight:800; font-size:1.5rem; display: flex; align-items: center; gap: 0.5rem;}
+    .navbar .logo i {font-size: 1.8rem;}
+    .navbar nav{display:flex; gap:1rem; align-items: center;}
+    .navbar nav a{padding:0.5rem 0.75rem; border-radius:6px; font-weight:600; position:relative; transition: var(--transition);}
+    .navbar nav a:hover{ background: rgba(255,255,255,0.1); }
+    .profile-link{display:flex; align-items:center; gap:0.6rem; background:rgba(255,255,255,0.12); padding:0.35rem 0.6rem 0.35rem 0.35rem; border-radius:999px; transition: var(--transition);}
+    .profile-link:hover {background: rgba(255,255,255,0.2);}
+    .profile-icon{width:34px; height:34px; border-radius:50%; background:white; padding:4px; object-fit: cover;}
+
+    .wrap{max-width:800px; margin:2rem auto; padding:0 1.5rem}
+
+    /* PROFILE FORM STYLES */
+    .profile-container {
+      background: var(--card-bg);
+      padding: 2.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .profile-container h1 {
+        text-align: center;
+        margin-top: 0;
+        margin-bottom: 2rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    @media (min-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        .grid-span-2 {
+            grid-column: span 2;
+        }
+    }
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .form-group label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #334155;
+    }
+    .form-group input, .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-family: "Poppins", sans-serif;
+        font-size: 1rem;
+        transition: var(--transition);
+    }
+    .form-group input:focus, .form-group textarea:focus {
+        outline: none;
+        border-color: var(--accent-3);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    /* Profile Picture Upload */
+    .profile-pic-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    #profileImagePreview {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    #profilePicInput {
+        display: none;
+    }
+    .upload-label {
+        background: #eef2ff;
+        color: var(--accent-3);
+        padding: 0.6rem 1.2rem;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+    .upload-label:hover {
+        background: #e0e7ff;
+    }
+    
+    /* Submit Button */
+    .submit-btn {
+        width: 100%;
+        border: none;
+        padding: 0.85rem;
+        border-radius: 8px;
+        cursor: pointer;
+        background: linear-gradient(90deg, var(--accent-3), var(--accent-4));
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: var(--transition);
+        margin-top: 1rem;
+    }
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+    }
+    .submit-btn:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+    #statusMessage {
+        margin-top: 1.5rem;
+        text-align: center;
+        font-weight: 500;
+        padding: 0.75rem;
+        border-radius: 8px;
+        display: none; /* Hidden by default */
+    }
+    #statusMessage.success {
+        background-color: #dcfce7;
+        color: #166534;
+        display: block;
+    }
+    #statusMessage.error {
+        background-color: #fee2e2;
+        color: #991b1b;
+        display: block;
+    }
+
+    /* FOOTER */
+    .footer{
+      margin-top:5rem; 
+      padding: 2.5rem 0 1.5rem;
+      text-align:center; 
+      color:#f9fafb; 
+      font-size:0.9rem; 
+      background: linear-gradient(90deg, #1e293b, #334155);
+      position: relative;
+    }
+    .footer::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--accent-3), var(--accent-4));
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo"><i class="fas fa-graduation-cap"></i> CAREER SAATHI</div>
+    <nav>
+      <a href="homepage.html">Home</a>
+      <a href="contact.html">Contact</a>
+      <a href="profile.html" class="profile-link">
+        <img id="navProfileIcon" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="profile-icon" alt="profile">
+        <span id="profileName">Loading...</span>
+      </a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="profile-container">
+      <h1>Edit Your Profile</h1>
+      <form id="profileForm">
+        
+        <div class="profile-pic-group grid-span-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" id="profileImagePreview" alt="Profile Preview">
+            <label for="profilePicInput" class="upload-label">
+                <i class="fas fa-camera"></i> Change Picture
+            </label>
+            <input type="file" id="profilePicInput" accept="image/*">
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="e.g., Vishnu Vamsi" required>
+            </div>
+            <div class="form-group">
+                <label for="headline">Headline</label>
+                <input type="text" id="headline" placeholder="e.g., B.Tech Student | Aspiring Developer">
+            </div>
+            <div class="form-group grid-span-2">
+                <label for="location">Location</label>
+                <input type="text" id="location" placeholder="e.g., Hyderabad, India">
+            </div>
+
+            <div class="form-group">
+                <label for="university">University / College</label>
+                <input type="text" id="university" placeholder="e.g., IIT Bombay">
+            </div>
+            <div class="form-group">
+                <label for="major">Field of Study</label>
+                <input type="text" id="major" placeholder="e.g., Computer Science & Engineering">
+            </div>
+            <div class="form-group">
+                <label for="gradYear">Graduation Year</label>
+                <input type="number" id="gradYear" placeholder="e.g., 2026" min="2000" max="2050">
+            </div>
+            <div class="form-group grid-span-2">
+                <label for="skills">Skills (comma-separated)</label>
+                <textarea id="skills" placeholder="e.g., Python, JavaScript, React, SQL, Machine Learning"></textarea>
+            </div>
+            
+            <div class="grid-span-2">
+              <button type="submit" class="submit-btn" id="saveButton">Save Changes</button>
+            </div>
+        </div>
+        <p id="statusMessage"></p>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">
+      <div>&copy; 2025 Career Saathi — Built with ❤️. All rights reserved.</div>
+  </footer>
+
+  <script type="module">
+    // Import necessary functions from Firebase SDK
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2QZqgyFZCtmy2z9ImGc7UukDVbxIjK6Q",
+      authDomain: "one-stop-career-2b335.firebaseapp.com",
+      projectId: "one-stop-career-2b335",
+      // **FIXED**: Use the '.appspot.com' domain for the storage bucket. This fixes the "stuck saving" issue.
+      storageBucket: "one-stop-career-2b335.appspot.com",
+      messagingSenderId: "538677861293",
+      appId: "1:538677861293:web:1c7209859a784ed8955f24",
+      measurementId: "G-J61JXKNLMH"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    // Get DOM elements
+    const profileForm = document.getElementById('profileForm');
+    const saveButton = document.getElementById('saveButton');
+    const statusMessage = document.getElementById('statusMessage');
+    const profileNameEl = document.getElementById('profileName');
+    const navProfileIcon = document.getElementById('navProfileIcon');
+    const profileImagePreview = document.getElementById('profileImagePreview');
+    const profilePicInput = document.getElementById('profilePicInput');
+    
+    let currentUser = null;
+
+    // Listen for authentication state changes
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        // User is signed in, fetch their data
+        const docRef = doc(db, "users", user.uid);
+        try {
+          const docSnap = await getDoc(docRef);
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            // Populate form with existing data
+            document.getElementById('name').value = data.name || '';
+            document.getElementById('headline').value = data.headline || '';
+            document.getElementById('location').value = data.location || '';
+            document.getElementById('university').value = data.university || '';
+            document.getElementById('major').value = data.major || '';
+            document.getElementById('gradYear').value = data.gradYear || '';
+            document.getElementById('skills').value = (data.skills && Array.isArray(data.skills)) ? data.skills.join(', ') : (data.skills || '');
+
+            // Update profile pictures
+            if (data.photoURL) {
+              profileImagePreview.src = data.photoURL;
+              navProfileIcon.src = data.photoURL;
+            }
+            
+            // Update navbar name
+            profileNameEl.textContent = data.name || "Profile";
+          } else {
+            console.log("No such document! Creating one on first save.");
+            profileNameEl.textContent = user.email; // Fallback
+          }
+        } catch (error) {
+          console.error("Error fetching user data:", error);
+          showStatus("Error loading profile. Please refresh.", "error");
+        }
+      } else {
+        // User is signed out, redirect to login page
+        window.location.href = 'login.html'; 
+      }
+    });
+
+    // Handle profile picture preview
+    profilePicInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          profileImagePreview.src = event.target.result;
+        }
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Handle form submission
+    profileForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        showStatus("You must be logged in to save.", "error");
+        return;
+      }
+
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving...";
+
+      try {
+        let photoURL = null;
+
+        // 1. Upload Profile Picture if a new one is selected
+        const picFile = profilePicInput.files[0];
+        if (picFile) {
+          const storageRef = ref(storage, `profile_pictures/${currentUser.uid}`);
+          await uploadBytes(storageRef, picFile);
+          photoURL = await getDownloadURL(storageRef);
+        }
+
+        // 2. Prepare data for Firestore
+        const skillsValue = document.getElementById('skills').value.split(',').map(skill => skill.trim()).filter(Boolean);
+        
+        const userProfileData = {
+          name: document.getElementById('name').value,
+          headline: document.getElementById('headline').value,
+          location: document.getElementById('location').value,
+          university: document.getElementById('university').value,
+          major: document.getElementById('major').value,
+          gradYear: document.getElementById('gradYear').value,
+          skills: skillsValue,
+          lastUpdated: new Date() // Add last updated timestamp
+        };
+
+        // Add photoURL to data only if it was updated
+        if (photoURL) userProfileData.photoURL = photoURL;
+
+        // 3. Save data to Firestore
+        const docRef = doc(db, "users", currentUser.uid);
+        // Use { merge: true } to update fields without overwriting the whole document
+        await setDoc(docRef, userProfileData, { merge: true });
+
+        showStatus("Profile updated successfully!", "success");
+        // Update nav icon if new photo was uploaded
+        if (photoURL) navProfileIcon.src = photoURL;
+
+      } catch (error) {
+        console.error("Error updating profile:", error);
+        showStatus(`Error: ${error.message}`, "error");
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Changes";
+      }
+    });
+
+    // Helper function to show status messages
+    function showStatus(message, type) {
+      statusMessage.textContent = message;
+      statusMessage.className = type; // "success" or "error"
+    }
+  </script>
+</body>
+</html>

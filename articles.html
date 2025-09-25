@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Saathi - Articles</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f4f6fb;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 1.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem 2rem;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .filters input, .filters select {
+      padding: 0.6rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      flex: 1;
+      min-width: 180px;
+    }
+    .articles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem;
+    }
+    .article-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .article-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    .article-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      color: #333;
+    }
+    .article-category {
+      display: inline-block;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      color: white;
+    }
+    .exam { background: #4cafef; }
+    .career { background: #e91e63; }
+    .skills { background: #ff9800; }
+    .motivation { background: #009688; }
+    .article-desc {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 1rem;
+    }
+    .article-link {
+      text-decoration: none;
+      background: #667eea;
+      color: white;
+      padding: 0.6rem;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+    .article-link:hover {
+      background: #764ba2;
+    }
+    footer {
+      background: #333;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Career Saathi - Articles</h1>
+  </header>
+
+  <section class="filters">
+    <input type="text" id="searchInput" placeholder="Search articles...">
+    <select id="categoryFilter">
+      <option value="all">All Categories</option>
+      <option value="exam">Exam Preparation</option>
+      <option value="career">Career Guidance</option>
+      <option value="skills">Skill Development</option>
+      <option value="motivation">Motivation</option>
+    </select>
+  </section>
+
+  <section class="articles" id="articlesList">
+    <!-- Dynamic articles go here -->
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Career Saathi. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const articles = [
+      {
+        title: "Top 10 Tips for Cracking Competitive Exams",
+        category: "exam",
+        description: "Smart strategies to prepare for NEET, JEE, UPSC and more.",
+        link: "https://www.shiksha.com/exams/articles/exam-preparation-tips-blogId-12345"
+      },
+      {
+        title: "How to Choose the Right Career Path",
+        category: "career",
+        description: "Confused about your career? Here’s how to decide what fits you best.",
+        link: "https://www.careers360.com/"
+      },
+      {
+        title: "Learn Coding for Free",
+        category: "skills",
+        description: "Best platforms and resources to start your coding journey.",
+        link: "https://www.freecodecamp.org/"
+      },
+      {
+        title: "Staying Motivated During Studies",
+        category: "motivation",
+        description: "Simple habits to keep yourself consistent and motivated.",
+        link: "https://blog.mindvalley.com/stay-motivated/"
+      },
+      {
+        title: "Exam Preparation Resources by NTA",
+        category: "exam",
+        description: "Official resources, mock tests, and sample papers.",
+        link: "https://nta.ac.in/"
+      },
+      {
+        title: "Explore Emerging Careers in 2025",
+        category: "career",
+        description: "Data Science, AI, Cybersecurity – the jobs of tomorrow.",
+        link: "https://www.naukri.com/career-guidance"
+      }
+    ];
+
+    const articlesList = document.getElementById("articlesList");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+
+    function displayArticles(filteredArticles) {
+      articlesList.innerHTML = "";
+      if (filteredArticles.length === 0) {
+        articlesList.innerHTML = "<p>No articles found.</p>";
+        return;
+      }
+
+      filteredArticles.forEach(article => {
+        const card = document.createElement("div");
+        card.classList.add("article-card");
+
+        card.innerHTML = `
+          <span class="article-category ${article.category}">
+            ${article.category.charAt(0).toUpperCase() + article.category.slice(1)}
+          </span>
+          <h3 class="article-title">${article.title}</h3>
+          <p class="article-desc">${article.description}</p>
+          <a class="article-link" href="${article.link}" target="_blank">Read More</a>
+        `;
+        articlesList.appendChild(card);
+      });
+    }
+
+    function filterArticles() {
+      const searchText = searchInput.value.toLowerCase();
+      const category = categoryFilter.value;
+
+      const filtered = articles.filter(article => {
+        const matchesSearch = article.title.toLowerCase().includes(searchText) ||
+                              article.description.toLowerCase().includes(searchText);
+        const matchesCategory = category === "all" || article.category === category;
+
+        return matchesSearch && matchesCategory;
+      });
+
+      displayArticles(filtered);
+    }
+
+    searchInput.addEventListener("input", filterArticles);
+    categoryFilter.addEventListener("change", filterArticles);
+
+    // Initial display
+    displayArticles(articles);
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem 2rem;
+  background: linear-gradient(90deg, #4facfe, #00f2fe);
+  color: white;
+  font-weight: bold;
+}
+.navbar nav a {
+  margin-left: 1rem;
+  color: white;
+  text-decoration: none;
+  font-size: 1rem;
+}
+.navbar nav a.active { border-bottom: 2px solid white; }
+.profile-icon { width: 24px; vertical-align: middle; margin-right: 6px; }
+
+/* Hero Options */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  padding: 2rem;
+}
+.option-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.option-card:hover { transform: scale(1.05); }
+
+/* Scroll Tabs */
+.scroll-section { padding: 2rem; }
+.scroll-tabs { display: flex; gap: 1rem; margin-bottom: 1rem; }
+.scroll-tabs button {
+  padding: 0.5rem 1rem;
+  border: none;
+  background: #eee;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.scroll-tabs button:hover { background: #4facfe; color: white; }
+
+.cards-container {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.info-card {
+  width: 220px;
+  background: white;
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  text-align: center;
+}
+.info-card img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.info-card button {
+  margin-top: 10px;
+  padding: 0.5rem 1rem;
+  background: #4facfe;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Footer */
+.footer {
+  margin-top: 2rem;
+  padding: 1rem;
+  background: #333;
+  color: #ccc;
+  text-align: center;
+}

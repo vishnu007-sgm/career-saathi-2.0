@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Saathi - Events</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f7fb;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #4e54c8;
+      color: white;
+      padding: 1rem 2rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem 2rem;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .filters input, .filters select {
+      padding: 0.5rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      flex: 1;
+      min-width: 150px;
+    }
+    .event-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      padding: 2rem;
+    }
+    .event-card {
+      background: white;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+    }
+    .event-card:hover {
+      transform: translateY(-5px);
+    }
+    .event-category {
+      display: inline-block;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      color: white;
+    }
+    .hackathon { background: #4cafef; }
+    .workshop { background: #ff9800; }
+    .gig { background: #9c27b0; }
+    .techfest { background: #009688; }
+    .opportunity { background: #e91e63; }
+    .event-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin: 0.5rem 0;
+    }
+    .event-location, .event-date {
+      font-size: 0.9rem;
+      color: #555;
+      margin: 0.2rem 0;
+    }
+    footer {
+      background: #4e54c8;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Career Saathi - Events</h1>
+  </header>
+
+  <section class="filters">
+    <input type="text" id="searchInput" placeholder="Search events...">
+    <select id="categoryFilter">
+      <option value="all">All Categories</option>
+      <option value="hackathon">Hackathons</option>
+      <option value="workshop">Workshops</option>
+      <option value="gig">Gig Work</option>
+      <option value="techfest">Tech Fests</option>
+      <option value="opportunity">Opportunities</option>
+    </select>
+    <select id="locationFilter">
+      <option value="all">All Locations</option>
+      <option value="Srinagar">Srinagar</option>
+      <option value="Jammu">Jammu</option>
+      <option value="Baramulla">Baramulla</option>
+      <option value="Anantnag">Anantnag</option>
+      <option value="Pulwama">Pulwama</option>
+      <option value="Kupwara">Kupwara</option>
+      <option value="Kathua">Kathua</option>
+      <option value="Udhampur">Udhampur</option>
+      <option value="Rajouri">Rajouri</option>
+      <option value="Poonch">Poonch</option>
+    </select>
+  </section>
+
+  <section class="event-list" id="eventList">
+    <!-- Events will be displayed dynamically -->
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Career Saathi. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const events = [
+      {
+        title: "Kashmir HackFest 2025",
+        category: "hackathon",
+        date: "2025-10-15",
+        location: "Srinagar",
+        description: "A 24-hour coding challenge for budding developers."
+      },
+      {
+        title: "AI & ML Workshop",
+        category: "workshop",
+        date: "2025-11-02",
+        location: "Jammu",
+        description: "Hands-on workshop on Artificial Intelligence and Machine Learning."
+      },
+      {
+        title: "Freelance Content Gig",
+        category: "gig",
+        date: "2025-09-30",
+        location: "Baramulla",
+        description: "Short-term content writing gig for tech blogs."
+      },
+      {
+        title: "TechnoFest J&K",
+        category: "techfest",
+        date: "2025-12-05",
+        location: "Anantnag",
+        description: "Annual tech fest with competitions, talks, and exhibitions."
+      },
+      {
+        title: "Scholarship Opportunity Drive",
+        category: "opportunity",
+        date: "2025-10-20",
+        location: "Pulwama",
+        description: "Get information about scholarships and funding for higher studies."
+      },
+      {
+        title: "Startup Hackathon J&K",
+        category: "hackathon",
+        date: "2025-11-15",
+        location: "Kathua",
+        description: "48-hour startup hackathon for entrepreneurs."
+      },
+      {
+        title: "Digital Skills Workshop",
+        category: "workshop",
+        date: "2025-12-01",
+        location: "Udhampur",
+        description: "Learn digital marketing, SEO, and social media branding."
+      },
+      {
+        title: "Photography Gig Work",
+        category: "gig",
+        date: "2025-10-10",
+        location: "Rajouri",
+        description: "Freelance gig for covering college fests and cultural events."
+      },
+      {
+        title: "National TechFest",
+        category: "techfest",
+        date: "2025-11-25",
+        location: "Poonch",
+        description: "National level technical festival hosted in J&K."
+      }
+    ];
+
+    const eventList = document.getElementById("eventList");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const locationFilter = document.getElementById("locationFilter");
+
+    function displayEvents(filteredEvents) {
+      eventList.innerHTML = "";
+      if (filteredEvents.length === 0) {
+        eventList.innerHTML = "<p>No events found.</p>";
+        return;
+      }
+
+      filteredEvents.forEach(event => {
+        const card = document.createElement("div");
+        card.classList.add("event-card");
+
+        card.innerHTML = `
+          <span class="event-category ${event.category}">
+            ${event.category.charAt(0).toUpperCase() + event.category.slice(1)}
+          </span>
+          <h3 class="event-title">${event.title}</h3>
+          <p class="event-date"><strong>Date:</strong> ${event.date}</p>
+          <p class="event-location"><strong>Location:</strong> ${event.location}</p>
+          <p>${event.description}</p>
+        `;
+        eventList.appendChild(card);
+      });
+    }
+
+    function filterEvents() {
+      const searchText = searchInput.value.toLowerCase();
+      const category = categoryFilter.value;
+      const location = locationFilter.value;
+
+      const filtered = events.filter(event => {
+        const matchesSearch = event.title.toLowerCase().includes(searchText) ||
+                              event.description.toLowerCase().includes(searchText);
+        const matchesCategory = category === "all" || event.category === category;
+        const matchesLocation = location === "all" || event.location === location;
+
+        return matchesSearch && matchesCategory && matchesLocation;
+      });
+
+      displayEvents(filtered);
+    }
+
+    searchInput.addEventListener("input", filterEvents);
+    categoryFilter.addEventListener("change", filterEvents);
+    locationFilter.addEventListener("change", filterEvents);
+
+    // Initial display
+    displayEvents(events);
+  </script>
+</body>
+</html>

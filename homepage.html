@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Career Saathi - Home</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root{
+      --accent-1: #4facfe;
+      --accent-2: #00f2fe;
+      --accent-3: #667eea;
+      --accent-4: #764ba2;
+      --card-bg: #ffffff;
+      --muted: #6b7280;
+      --page-bg: linear-gradient(135deg, #f5f7fa 0%, #eef2ff 100%);
+      --shadow: 0 8px 24px rgba(16,24,40,0.08);
+      --shadow-hover: 0 12px 32px rgba(16,24,40,0.15);
+      --radius: 16px;
+      --transition: all 0.3s ease;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; font-family:"Poppins",sans-serif; background:var(--page-bg); color:#0f172a; line-height:1.6;}
+    a{color:inherit; text-decoration:none}
+
+    /* NAV */
+    .navbar{
+      display:flex; align-items:center; justify-content:space-between; gap:1rem;
+      padding:1rem 2rem; background:linear-gradient(90deg,var(--accent-3),var(--accent-4));
+      color:white; position:sticky; top:0; z-index:40;
+      box-shadow:0 6px 18px rgba(11,42,73,0.12);
+      transition: var(--transition);
+    }
+    .navbar.scrolled {
+      padding: 0.75rem 2rem;
+      background: rgba(102, 126, 234, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    .navbar .logo{font-weight:800; font-size:1.5rem; display: flex; align-items: center; gap: 0.5rem;}
+    .navbar .logo i {font-size: 1.8rem;}
+    .navbar nav{display:flex; gap:1rem; align-items: center;}
+    .navbar nav a{padding:0.5rem 0.75rem; border-radius:6px; font-weight:600; position:relative; transition: var(--transition);}
+    .navbar nav a:hover{
+      background: rgba(255,255,255,0.1);
+    }
+    .navbar nav a.active{
+      font-weight:700;
+      color:#fff;
+    }
+    .navbar nav a.active::after{
+      content:""; position:absolute; bottom:-4px; left:0; right:0; margin:auto;
+      width:100%; height:3px; background:#fff; border-radius:2px;
+    }
+    .profile-link{display:flex; align-items:center; gap:0.6rem; background:rgba(255,255,255,0.12); padding:0.35rem 0.6rem 0.35rem 0.35rem; border-radius:999px; transition: var(--transition);}
+    .profile-link:hover {background: rgba(255,255,255,0.2);}
+    .profile-icon{width:34px; height:34px; border-radius:50%; background:white; padding:4px; object-fit: cover;}
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 4rem 1rem 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      background: linear-gradient(90deg, var(--accent-3), var(--accent-4));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .wrap{max-width:1200px; margin:0 auto; padding:0 1.5rem}
+
+    /* OPTIONS GRID (primary) */
+    .options-grid{
+      display:grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+      gap:1.5rem; margin: 2.5rem 0;
+    }
+    .option-card{
+      border-radius:var(--radius); padding:1.75rem; color:white;
+      box-shadow:var(--shadow); cursor:pointer; transition:var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 180px;
+      position: relative;
+      overflow: hidden;
+    }
+    .option-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.1);
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .option-card:hover::before {
+      opacity: 1;
+    }
+    .option-card h3{margin:0 0 .5rem 0; font-size: 1.3rem; font-weight: 700; z-index: 1; position: relative;}
+    .option-card p{margin:0; font-size:.95rem; z-index: 1; position: relative;}
+    .option-card:hover{transform:translateY(-8px); box-shadow: var(--shadow-hover);}
+    .option-card i {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      z-index: 1;
+      position: relative;
+    }
+
+    .quiz { background:linear-gradient(135deg,#ff9966,#ff5e62); }
+    .careers { background:linear-gradient(135deg,#36d1dc,#5b86e5); }
+    .colleges { background:linear-gradient(135deg,#f7971e,#ffd200); color:#333;}
+    .timeline { background:linear-gradient(135deg,#00c6ff,#0072ff); }
+    .events { background:linear-gradient(135deg,#11998e,#38ef7d); }
+    .articles { background:linear-gradient(135deg,#7f00ff,#e100ff); }
+
+    /* SCROLL SECTION (after 10th, etc.) */
+    .scroll-section{margin-top:3rem; padding:2.5rem 0}
+    .scroll-section h2{margin-bottom:1.5rem; font-size:1.8rem; font-weight:700; text-align:center; color: #1e293b;}
+    .scroll-tabs{display:flex; gap:0.5rem; justify-content:center; margin-bottom:2rem; position:relative; flex-wrap: wrap;}
+    .scroll-tabs button{
+      background: white; border: none; font-weight:600; font-size:1rem; padding:.75rem 1.5rem; cursor:pointer;
+      border-radius:50px; transition:.2s; color:#333; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .scroll-tabs button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    }
+    .scroll-tabs button.active{
+      background: linear-gradient(90deg, var(--accent-3), var(--accent-4));
+      color: white;
+      position:relative;
+    }
+    .scroll-tabs button.active::after{
+      display: none;
+    }
+
+    .cards-container{
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .info-card{
+      background:white; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow);
+      display:flex; flex-direction:column; transition: var(--transition);
+    }
+    .info-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+    .info-card img{width:100%; height:160px; object-fit:contain; background:#f9fafb; padding:15px}
+    .info-card .body{padding:1.25rem; display:flex; flex-direction:column; gap:0.75rem; flex:1}
+    .info-card h3{margin:0; font-size:1.1rem; font-weight: 600;}
+    .info-card p{margin:0; color:var(--muted); font-size:0.9rem; line-height: 1.5;}
+    .info-card .btn-wrap{padding:0 1.25rem 1.25rem;}
+    .info-card button{
+      width:100%; border:none; padding:0.75rem; border-radius:8px; cursor:pointer;
+      background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); color:white; font-weight:600;
+      transition: var(--transition);
+    }
+    .info-card button:hover {
+      background: linear-gradient(90deg, var(--accent-3), var(--accent-4));
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    /* FOOTER */
+    .footer{
+      margin-top:5rem; 
+      padding: 2.5rem 0 1.5rem;
+      text-align:center; 
+      color:#f9fafb; 
+      font-size:0.9rem; 
+      background: linear-gradient(90deg, #1e293b, #334155);
+      position: relative;
+    }
+    .footer::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent-3), var(--accent-4));
+    }
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      color: #cbd5e1;
+      transition: var(--transition);
+    }
+    .footer-links a:hover {
+      color: white;
+    }
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .social-icons a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      transition: var(--transition);
+    }
+    .social-icons a:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-3px);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 1rem;
+        flex-wrap: wrap;
+      }
+      .navbar nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        margin-top: 1rem;
+      }
+      .hero h1 {
+        font-size: 2rem;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .scroll-tabs {
+        gap: 0.5rem;
+      }
+      .scroll-tabs button {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+      }
+      .cards-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo"><i class="fas fa-graduation-cap"></i> CAREER SAATHI</div>
+    <nav>
+      <a href="homepage.html" class="active">Home</a>
+      <a href="contact.html">Contact</a>
+      <a href="profile.html" class="profile-link">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="profile-icon" alt="profile">
+        <span id="profileName">Loading...</span>
+      </a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Your Career Journey Starts Here</h1>
+    <p>Discover your path, explore opportunities, and build the future you envision with personalized guidance at every step.</p>
+  </section>
+
+  <main class="wrap">
+    <!-- Primary options -->
+    <section class="options-grid">
+      <div class="option-card quiz" onclick="location.href='quiz.html'">
+        <i class="fas fa-clipboard-list"></i>
+        <div>
+          <h3>Take Quiz</h3>
+          <p>Know your career path with a simple quiz.</p>
+        </div>
+      </div>
+      <div class="option-card careers" onclick="location.href='explore.html'">
+        <i class="fas fa-compass"></i>
+        <div>
+          <h3>Explore Careers</h3>
+          <p>Discover different fields and opportunities.</p>
+        </div>
+      </div>
+      <div class="option-card colleges" onclick="location.href='colleges.html'">
+        <i class="fas fa-university"></i>
+        <div>
+          <h3>Find Colleges Nearby</h3>
+          <p>Explore institutions around you.</p>
+        </div>
+      </div>
+      <div class="option-card timeline" onclick="location.href='timeline.html'">
+        <i class="fas fa-road"></i>
+        <div>
+          <h3>Track Your Timeline</h3>
+          <p>Plan and monitor your academic journey.</p>
+        </div>
+      </div>
+      <div class="option-card events" onclick="location.href='events.html'">
+        <i class="fas fa-calendar-alt"></i>
+        <div>
+          <h3>Find Events</h3>
+          <p>Workshops, seminars and networking.</p>
+        </div>
+      </div>
+      <div class="option-card articles" onclick="location.href='articles.html'">
+        <i class="fas fa-newspaper"></i>
+        <div>
+          <h3>Read Articles</h3>
+          <p>Insights, tips and career news.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- After 10th section -->
+    <section class="scroll-section">
+      <h2>Choose Your Path</h2>
+      <div class="scroll-tabs" id="tabs">
+        <button data-category="after10" class="active"><i class="fas fa-graduation-cap"></i> After 10th</button>
+        <button data-category="after12"><i class="fas fa-user-graduate"></i> After 12th</button>
+        <button data-category="upskilling"><i class="fas fa-chart-line"></i> Upskilling</button>
+        <button data-category="exam"><i class="fas fa-book-open"></i> Exam Preparation</button>
+      </div>
+      <div id="cardsContainer" class="cards-container"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="about.html">About Us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="social-icons">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+      </div>
+      <div>&copy; 2025 Career Saathi — Built with ❤️. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // Firebase config (keep in firebase-config.js if you want separate)
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2QZqgyFZCtmy2z9ImGc7UukDVbxIjK6Q",
+      authDomain: "one-stop-career-2b335.firebaseapp.com",
+      projectId: "one-stop-career-2b335",
+      storageBucket: "one-stop-career-2b335.firebasestorage.app",
+      messagingSenderId: "538677861293",
+      appId: "1:538677861293:web:1c7209859a784ed8955f24",
+      measurementId: "G-J61JXKNLMH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Display user name in navbar
+    const profileNameEl = document.getElementById("profileName");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          const docRef = doc(db, "users", user.uid);
+          const docSnap = await getDoc(docRef);
+          if (docSnap.exists()) {
+            profileNameEl.textContent = docSnap.data().name || "Profile";
+          } else {
+            profileNameEl.textContent = user.email;
+          }
+        } catch (e) {
+          console.error("Error fetching user:", e);
+          profileNameEl.textContent = "Profile";
+        }
+      } else {
+        profileNameEl.textContent = "Login";
+      }
+    });
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+  </script>
+
+  <script>
+    const data = {
+      after10: [
+        {title:"MPC", desc:"Build strong foundations in science & engineering.", img:"https://cdn-icons-png.flaticon.com/512/2995/2995640.png"},
+        {title:"BiPC", desc:"Step into life sciences and healthcare careers.", img:"https://cdn-icons-png.flaticon.com/512/616/616408.png"},
+        {title:"MEC", desc:"Grow in commerce, management & business.", img:"https://cdn-icons-png.flaticon.com/512/3135/3135715.png"},
+        {title:"CEC", desc:"Think creatively in arts, civics & economics.", img:"https://cdn-icons-png.flaticon.com/512/1995/1995574.png"},
+      ],
+      after12: [
+        {title:"Engineering", desc:"Specialize in engineering fields.", img:"https://cdn-icons-png.flaticon.com/512/1048/1048948.png"},
+        {title:"Medical", desc:"Pursue a career in healthcare.", img:"https://cdn-icons-png.flaticon.com/512/1998/1998664.png"},
+        {title:"Commerce", desc:"Excel in business and finance.", img:"https://cdn-icons-png.flaticon.com/512/3135/3135754.png"},
+        {title:"Arts", desc:"Explore creative and humanities fields.", img:"https://cdn-icons-png.flaticon.com/512/2995/2995602.png"}
+      ],
+      upskilling: [
+        {title:"Coding", desc:"Enhance your programming skills.", img:"https://cdn-icons-png.flaticon.com/512/919/919852.png"},
+        {title:"Digital Marketing", desc:"Master online promotion strategies.", img:"https://cdn-icons-png.flaticon.com/512/1055/1055666.png"},
+        {title:"Data Science", desc:"Learn to analyze and interpret data.", img:"https://cdn-icons-png.flaticon.com/512/2103/2103830.png"},
+        {title:"Language Skills", desc:"Improve communication abilities.", img:"https://cdn-icons-png.flaticon.com/512/3898/3898082.png"}
+      ],
+      exam: [
+        {title:"NEET", desc:"Prepare for medical entrance.", img:"https://cdn-icons-png.flaticon.com/512/2921/2921822.png"},
+        {title:"JEE", desc:"Ace engineering entrance exams.", img:"https://cdn-icons-png.flaticon.com/512/2913/2913448.png"},
+        {title:"UPSC", desc:"Prepare for civil services.", img:"https://cdn-icons-png.flaticon.com/512/2784/2784459.png"},
+        {title:"CAT", desc:"Get ready for MBA entrance.", img:"https://cdn-icons-png.flaticon.com/512/3135/3135810.png"}
+      ]
+    };
+
+    const tabs = document.querySelectorAll("#tabs button");
+    const cardsContainer = document.getElementById("cardsContainer");
+
+    function render(category){
+      cardsContainer.innerHTML="";
+      data[category].forEach(item=>{
+        const card=document.createElement("div");
+        card.className="info-card";
+        card.innerHTML=`
+          <img src="${item.img}" alt="${item.title}">
+          <div class="body">
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <div class="btn-wrap"><button onclick="location.href='roadmap.html'">View Roadmap</button></div>
+        `;
+        cardsContainer.appendChild(card);
+      });
+    }
+
+    tabs.forEach(tab=>{
+      tab.addEventListener("click",()=>{
+        tabs.forEach(t=>t.classList.remove("active"));
+        tab.classList.add("active");
+        render(tab.dataset.category);
+      });
+    });
+
+    // Default load
+    render("after10");
+  </script>
+</body>
+</html>

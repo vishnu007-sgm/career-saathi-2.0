@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Colleges Directory</title>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2QZqgyFZCtmy2z9ImGc7UukDVbxIjK6Q",
+      authDomain: "one-stop-career-2b335.firebaseapp.com",
+      projectId: "one-stop-career-2b335",
+      storageBucket: "one-stop-career-2b335.firebasestorage.app",
+      messagingSenderId: "538677861293",
+      appId: "1:538677861293:web:1c7209859a784ed8955f24",
+      measurementId: "G-J61JXKNLMH"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let collegesData = [];
+
+    async function loadColleges() {
+      const querySnapshot = await getDocs(collection(db, "colleges"));
+      collegesData = [];
+      const locations = new Set();
+      const coursesSet = new Set();
+
+      querySnapshot.forEach(doc => {
+        const data = doc.data();
+        collegesData.push(data);
+
+        if (data.location) locations.add(data.location);
+        if (data.courses && Array.isArray(data.courses)) {
+          data.courses.forEach(c => coursesSet.add(c));
+        }
+      });
+
+      populateFilters(locations, coursesSet);
+      renderCards(collegesData);
+    }
+
+    function populateFilters(locations, coursesSet) {
+      const locationFilter = document.getElementById("locationFilter");
+      const courseFilter = document.getElementById("courseFilter");
+
+      locationFilter.innerHTML = `<option value="">All Locations</option>`;
+      coursesSet.forEach(course => {
+        courseFilter.innerHTML += `<option value="${course}">${course}</option>`;
+      });
+
+      locations.forEach(loc => {
+        locationFilter.innerHTML += `<option value="${loc}">${loc}</option>`;
+      });
+    }
+
+    function renderCards(data) {
+      const container = document.getElementById("collegesContainer");
+      container.innerHTML = "";
+
+      if (data.length === 0) {
+        container.innerHTML = `<p>No colleges found.</p>`;
+        return;
+      }
+
+      data.forEach(col => {
+        const card = document.createElement("div");
+        card.className = "college-card";
+        card.innerHTML = `
+          <div class="card-header">
+            <h3>${col.name || ""}</h3>
+            <span class="location">📍 ${col.location || ""}</span>
+          </div>
+          <div class="card-body">
+            <p><strong>Courses Offered:</strong></p>
+            <div class="courses">
+              ${(col.courses || []).map(c => `<span class="badge">${c}</span>`).join("")}
+            </div>
+            <p><strong>Facilities:</strong></p>
+            <ul class="facilities">
+              <li>${col.labs ? "✅ Labs" : "❌ Labs"}</li>
+              <li>${col.library ? "✅ Library" : "❌ Library"}</li>
+              <li>${col.internetAccess ? "✅ Internet" : "❌ Internet"}</li>
+              <li>${col.hostel ? "✅ Hostel" : "❌ Hostel"}</li>
+            </ul>
+          </div>
+          <div class="card-footer">
+            <button class="details-btn">View Details</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function filterColleges() {
+      const searchValue = document.getElementById("searchBar").value.toLowerCase();
+      const locationValue = document.getElementById("locationFilter").value;
+      const courseValue = document.getElementById("courseFilter").value;
+
+      const filtered = collegesData.filter(col => {
+        const matchesName = col.name?.toLowerCase().includes(searchValue);
+        const matchesLocation = locationValue ? col.location === locationValue : true;
+        const matchesCourse = courseValue ? (col.courses || []).includes(courseValue) : true;
+        return matchesName && matchesLocation && matchesCourse;
+      });
+
+      renderCards(filtered);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadColleges();
+      document.getElementById("searchBar").addEventListener("input", filterColleges);
+      document.getElementById("locationFilter").addEventListener("change", filterColleges);
+      document.getElementById("courseFilter").addEventListener("change", filterColleges);
+    });
+  </script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input, select {
+      flex: 1;
+      padding: 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    #collegesContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .college-card {
+      background: #f9fbff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      transition: 0.3s;
+    }
+    .college-card:hover {
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+    .card-header h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #007bff;
+    }
+    .location {
+      font-size: 14px;
+      color: #555;
+    }
+    .card-body {
+      margin-top: 10px;
+    }
+    .courses {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      background: #007bff;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .facilities {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 14px;
+    }
+    .facilities li {
+      margin-bottom: 4px;
+    }
+    .card-footer {
+      margin-top: auto;
+      text-align: center;
+    }
+    .details-btn {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .details-btn:hover {
+      background: #0056b3;
+    }
+    @media (max-width: 768px) {
+      .filters {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Colleges Directory</h2>
+    <div class="filters">
+      <input type="text" id="searchBar" placeholder="Search by college name...">
+      <select id="locationFilter"></select>
+      <select id="courseFilter"><option value="">All Courses</option></select>
+    </div>
+    <div id="collegesContainer"></div>
+  </div>
+</body>
+</html>

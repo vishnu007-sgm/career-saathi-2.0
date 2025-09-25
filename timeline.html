@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Timeline Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3a0ca3;
+      --success: #4cc9f0;
+      --warning: #f72585;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --muted: #6c757d;
+      --card-bg: #ffffff;
+      --page-bg: linear-gradient(135deg, #f5f7fa 0%, #eef2ff 100%);
+      --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--page-bg);
+      color: var(--dark);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 2rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 1.5rem 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-bottom: 2rem;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .logo i {
+      font-size: 1.8rem;
+    }
+
+    .auth-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .user-name {
+      font-weight: 500;
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #3ab0d6;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid white;
+      color: white;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-signout {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-signout:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    
+    .btn-google {
+        background-color: #4285F4;
+        color: white;
+        margin-top: 1rem;
+    }
+    .btn-google:hover {
+        background-color: #357ae8;
+    }
+    .or-separator {
+        text-align: center;
+        margin: 1rem 0;
+        color: var(--muted);
+    }
+
+    /* Main Content */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Add Milestone Form */
+    .form-section {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+
+    .form-section h2 {
+      margin-bottom: 1rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .status-options {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .status-option {
+      flex: 1;
+      text-align: center;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .status-option.active {
+      border-color: var(--primary);
+      background: rgba(67, 97, 238, 0.1);
+    }
+
+    .status-option.upcoming.active {
+      border-color: var(--muted);
+      background: rgba(108, 117, 125, 0.1);
+    }
+
+    .status-option.in-progress.active {
+      border-color: var(--success);
+      background: rgba(76, 201, 240, 0.1);
+    }
+
+    .status-option.completed.active {
+      border-color: #28a745;
+      background: rgba(40, 167, 69, 0.1);
+    }
+
+    /* Timeline */
+    .timeline-section {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .timeline-header h2 {
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .progress-summary {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-item {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+      padding: 1rem;
+      border-radius: var(--radius);
+      background: var(--light);
+    }
+
+    .progress-item h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .progress-item.upcoming {
+      border-left: 4px solid var(--muted);
+    }
+
+    .progress-item.in-progress {
+      border-left: 4px solid var(--success);
+    }
+
+    .progress-item.completed {
+      border-left: 4px solid #28a745;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .milestone {
+      position: relative;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: var(--light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .milestone::before {
+      content: '';
+      position: absolute;
+      left: -2.3rem;
+      top: 1.5rem;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      z-index: 1;
+    }
+
+    .milestone.upcoming::before {
+      background: var(--muted);
+    }
+
+    .milestone.in-progress::before {
+      background: var(--success);
+    }
+
+    .milestone.completed::before {
+      background: #28a745;
+    }
+
+    .milestone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    .milestone-title {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .milestone-date {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .milestone-status {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-upcoming {
+      background: rgba(108, 117, 125, 0.1);
+      color: var(--muted);
+    }
+
+    .status-in-progress {
+      background: rgba(76, 201, 240, 0.1);
+      color: var(--success);
+    }
+
+    .status-completed {
+      background: rgba(40, 167, 69, 0.1);
+      color: #28a745;
+    }
+
+    .milestone-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .btn-sm {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-edit {
+      background: #ffc107;
+      color: var(--dark);
+    }
+
+    .btn-delete {
+      background: #dc3545;
+      color: white;
+    }
+
+    /* Auth Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: var(--radius);
+      padding: 2rem;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-header h3 {
+      color: var(--primary);
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .auth-tabs {
+      display: flex;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 0.75rem;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .auth-tab.active {
+      border-bottom-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    /* Toast Notifications */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 1rem 1.5rem;
+      background: var(--dark);
+      color: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1001;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      background: #28a745;
+    }
+
+    .toast.error {
+      background: #dc3545;
+    }
+
+    /* Loading indicator */
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+    }
+
+    .spinner {
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      border-left-color: var(--primary);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Index creation message */
+    .index-message {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: var(--radius);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      color: #856404;
+    }
+
+    /* Welcome message for logged in users */
+    .welcome-message {
+      text-align: center;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+      border-radius: var(--radius);
+      margin-bottom: 2rem;
+      border-left: 4px solid var(--primary);
+    }
+
+    .welcome-message h2 {
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .welcome-message p {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">
+          <i class="fas fa-road"></i>
+          <span>Career Timeline</span>
+        </div>
+        <div class="auth-section">
+          <div id="userInfo" class="user-info" style="display: none;">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <span class="user-name" id="userName">User</span>
+            <button id="signOutBtn" class="btn btn-signout">
+              <i class="fas fa-sign-out-alt"></i> Sign Out
+            </button>
+          </div>
+          <button id="authBtn" class="btn btn-outline">
+            <i class="fas fa-user"></i> Sign In
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="welcomeMessage" class="welcome-message" style="display: none;">
+      <h2>Welcome to Your Career Timeline!</h2>
+      <p>Track your educational and career milestones in one place</p>
+    </div>
+
+    <div id="indexMessage" class="index-message" style="display: none;">
+      <h3><i class="fas fa-info-circle"></i> Setting Up Your Timeline</h3>
+      <p>We need to create a database index for your timeline. This is a one-time process that may take a few minutes.</p>
+      <p><strong>Action required:</strong> <a href="#" id="createIndexLink">Click here to create the index</a></p>
+    </div>
+
+    <div class="dashboard">
+      <section class="form-section">
+        <h2><i class="fas fa-plus-circle"></i> Add New Milestone</h2>
+        <form id="milestoneForm">
+          <div class="form-group">
+            <label for="milestoneTitle">Title</label>
+            <input type="text" id="milestoneTitle" class="form-control" placeholder="E.g., Completed 10th Grade" required>
+          </div>
+          <div class="form-group">
+            <label for="milestoneDate">Date</label>
+            <input type="date" id="milestoneDate" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="milestoneDescription">Description (Optional)</label>
+            <textarea id="milestoneDescription" class="form-control" rows="3" placeholder="Add details about this milestone..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <div class="status-options">
+              <div class="status-option upcoming" data-status="upcoming">
+                <i class="fas fa-clock"></i> Upcoming
+              </div>
+              <div class="status-option in-progress active" data-status="in-progress">
+                <i class="fas fa-spinner"></i> In Progress
+              </div>
+              <div class="status-option completed" data-status="completed">
+                <i class="fas fa-check-circle"></i> Completed
+              </div>
+            </div>
+            <input type="hidden" id="milestoneStatus" value="in-progress">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <i class="fas fa-save"></i> Save Milestone
+          </button>
+        </form>
+      </section>
+
+      <section class="timeline-section">
+        <div class="timeline-header">
+          <h2><i class="fas fa-road"></i> My Career Timeline</h2>
+          <div id="timelineFilters">
+            <select id="statusFilter" class="form-control" style="width: auto;">
+              <option value="all">All Statuses</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="progress-summary">
+          <div class="progress-item upcoming">
+            <h3 id="upcomingCount">0</h3>
+            <p>Upcoming</p>
+          </div>
+          <div class="progress-item in-progress">
+            <h3 id="inProgressCount">0</h3>
+            <p>In Progress</p>
+          </div>
+          <div class="progress-item completed">
+            <h3 id="completedCount">0</h3>
+            <p>Completed</p>
+          </div>
+        </div>
+
+        <div class="timeline" id="timelineContainer">
+          <div class="empty-state">
+            <i class="fas fa-road"></i>
+            <h3>No milestones yet</h3>
+            <p>Add your first milestone to start tracking your career journey!</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal" id="authModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Account</h3>
+        <button class="close-modal">&times;</button>
+      </div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="signin">Sign In</div>
+        <div class="auth-tab" data-tab="signup">Sign Up</div>
+      </div>
+      <form id="signInForm" class="auth-form active">
+        <div class="form-group">
+          <label for="signInEmail">Email</label>
+          <input type="email" id="signInEmail" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="signInPassword">Password</label>
+          <input type="password" id="signInPassword" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+      <form id="signUpForm" class="auth-form">
+        <div class="form-group">
+          <label for="signUpName">Full Name</label>
+          <input type="text" id="signUpName" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="signUpEmail">Email</label>
+          <input type="email" id="signUpEmail" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="signUpPassword">Password</label>
+          <input type="password" id="signUpPassword" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          <i class="fas fa-user-plus"></i> Sign Up
+        </button>
+      </form>
+      <div class="or-separator">OR</div>
+        <button id="googleSignInBtn" class="btn btn-google" style="width: 100%;">
+            <i class="fab fa-google"></i> Sign in with Google
+        </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2QZqgyFZCtmy2z9ImGc7UukDVbxIjK6Q",
+      authDomain: "one-stop-career-2b335.firebaseapp.com",
+      projectId: "one-stop-career-2b335",
+      storageBucket: "one-stop-career-2b335.firebasestorage.app",
+      messagingSenderId: "538677861293",
+      appId: "1:538677861293:web:1c7209859a784ed8955f24",
+      measurementId: "G-J61JXKNLMH"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+    // DOM Elements
+    const authBtn = document.getElementById('authBtn');
+    const signOutBtn = document.getElementById('signOutBtn');
+    const authModal = document.getElementById('authModal');
+    const closeModal = document.querySelector('.close-modal');
+    const authTabs = document.querySelectorAll('.auth-tab');
+    const authForms = document.querySelectorAll('.auth-form');
+    const signInForm = document.getElementById('signInForm');
+    const signUpForm = document.getElementById('signUpForm');
+    const googleSignInBtn = document.getElementById('googleSignInBtn');
+    const userInfo = document.getElementById('userInfo');
+    const userAvatar = document.getElementById('userAvatar');
+    const userName = document.getElementById('userName');
+    const welcomeMessage = document.getElementById('welcomeMessage');
+    const milestoneForm = document.getElementById('milestoneForm');
+    const timelineContainer = document.getElementById('timelineContainer');
+    const statusOptions = document.querySelectorAll('.status-option');
+    const milestoneStatus = document.getElementById('milestoneStatus');
+    const statusFilter = document.getElementById('statusFilter');
+    const toast = document.getElementById('toast');
+    const upcomingCount = document.getElementById('upcomingCount');
+    const inProgressCount = document.getElementById('inProgressCount');
+    const completedCount = document.getElementById('completedCount');
+    const indexMessage = document.getElementById('indexMessage');
+    const createIndexLink = document.getElementById('createIndexLink');
+
+    // Current user and milestones
+    let currentUser = null;
+    let milestones = [];
+    let isEditing = false;
+    let editingMilestoneId = null;
+    let needsIndex = false;
+
+    // Initialize app
+    document.addEventListener('DOMContentLoaded', function() {
+      initAuth();
+      setupEventListeners();
+      
+      // Set default date to today
+      document.getElementById('milestoneDate').valueAsDate = new Date();
+    });
+
+    // Authentication functions
+    function initAuth() {
+      auth.onAuthStateChanged(user => {
+        currentUser = user;
+        if (user) {
+          // User is signed in
+          authBtn.style.display = 'none';
+          userInfo.style.display = 'flex';
+          welcomeMessage.style.display = 'block';
+          
+          // Set user info
+          const displayName = user.displayName || user.email.split('@')[0];
+          userName.textContent = displayName;
+          userAvatar.textContent = displayName.charAt(0).toUpperCase();
+          
+          loadMilestones();
+        } else {
+          // User is signed out
+          authBtn.style.display = 'flex';
+          userInfo.style.display = 'none';
+          welcomeMessage.style.display = 'none';
+          milestones = [];
+          renderTimeline();
+          indexMessage.style.display = 'none';
+        }
+      });
+    }
+
+    function setupEventListeners() {
+      // Auth modal
+      authBtn.addEventListener('click', () => {
+        authModal.style.display = 'flex';
+      });
+
+      // Sign out button
+      signOutBtn.addEventListener('click', () => {
+        auth.signOut();
+        showToast('Signed out successfully', 'success');
+      });
+
+      closeModal.addEventListener('click', () => {
+        authModal.style.display = 'none';
+      });
+
+      // Close modal when clicking outside
+      window.addEventListener('click', (e) => {
+        if (e.target === authModal) {
+          authModal.style.display = 'none';
+        }
+      });
+
+      // Auth tabs
+      authTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const tabName = tab.getAttribute('data-tab');
+          
+          authTabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          
+          authForms.forEach(form => form.classList.remove('active'));
+          document.getElementById(`${tabName}Form`).classList.add('active');
+        });
+      });
+
+      // Auth forms
+      signInForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('signInEmail').value;
+        const password = document.getElementById('signInPassword').value;
+        
+        auth.signInWithEmailAndPassword(email, password)
+          .then(() => {
+            authModal.style.display = 'none';
+            signInForm.reset();
+            showToast('Signed in successfully', 'success');
+          })
+          .catch(error => {
+            showToast(error.message, 'error');
+          });
+      });
+
+      signUpForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('signUpName').value;
+        const email = document.getElementById('signUpEmail').value;
+        const password = document.getElementById('signUpPassword').value;
+        
+        auth.createUserWithEmailAndPassword(email, password)
+            .then((userCredential) => {
+                const user = userCredential.user;
+                return user.updateProfile({
+                    displayName: name
+                }).then(() => {
+                    return db.collection('users').doc(user.uid).set({
+                        name: name,
+                        email: email,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                });
+            })
+            .then(() => {
+                authModal.style.display = 'none';
+                signUpForm.reset();
+                showToast('Account created successfully', 'success');
+            })
+            .catch(error => {
+                showToast(error.message, 'error');
+            });
+      });
+
+        googleSignInBtn.addEventListener('click', () => {
+            auth.signInWithPopup(googleProvider)
+                .then((result) => {
+                    const user = result.user;
+                    const isNewUser = result.additionalUserInfo.isNewUser;
+                    if (isNewUser) {
+                        return db.collection('users').doc(user.uid).set({
+                            name: user.displayName,
+                            email: user.email,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    }
+                })
+                .then(() => {
+                    authModal.style.display = 'none';
+                    showToast('Signed in successfully with Google', 'success');
+                })
+                .catch((error) => {
+                    console.error("Google sign-in error:", error);
+                    showToast(error.message, 'error');
+                });
+        });
+
+      // Status options
+      statusOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          statusOptions.forEach(opt => opt.classList.remove('active'));
+          option.classList.add('active');
+          milestoneStatus.value = option.getAttribute('data-status');
+        });
+      });
+
+      // Milestone form
+      milestoneForm.addEventListener('submit', e => {
+        e.preventDefault();
+        
+        if (!currentUser) {
+          showToast('Please sign in to add milestones', 'error');
+          authModal.style.display = 'flex';
+          return;
+        }
+        
+        const title = document.getElementById('milestoneTitle').value;
+        const date = document.getElementById('milestoneDate').value;
+        const description = document.getElementById('milestoneDescription').value;
+        const status = milestoneStatus.value;
+        
+        if (isEditing) {
+          updateMilestone(editingMilestoneId, title, date, description, status);
+        } else {
+          addMilestone(title, date, description, status);
+        }
+      });
+
+      // Status filter
+      statusFilter.addEventListener('change', renderTimeline);
+
+      // Index creation link
+      createIndexLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.open('https://console.firebase.google.com/v1/r/project/one-stop-career-2b335/firestore/indexes?create_composite=Clhwcm9qZWN0cy9vbmUtc3RvcC1jYXJlZXItMmIzMzUvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL21pbGVzdG9uZXMvaW5kZXhlcy9fEAEaCgoGdXNlcklkEAEaCAoEZGF0ZRABGgwKCF9fbmFtZV9fEAE', '_blank');
+        showToast('Opened index creation page. Click "Create Index" and wait a few minutes.', 'success');
+      });
+    }
+
+    // Milestone functions
+    function addMilestone(title, date, description, status) {
+      const milestone = {
+        title,
+        date,
+        description,
+        status,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        userId: currentUser.uid
+      };
+      
+      db.collection('milestones').add(milestone)
+        .then(() => {
+          resetForm();
+          showToast('Milestone added successfully', 'success');
+          loadMilestones(); // Reload milestones to show the new one
+        })
+        .catch(error => {
+          console.error('Error adding milestone:', error);
+          showToast('Error adding milestone: ' + error.message, 'error');
+        });
+    }
+
+    function loadMilestones() {
+        if (!currentUser) return;
+
+        timelineContainer.innerHTML = `
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading your milestones...</p>
+            </div>
+        `;
+        
+        // Use a real-time listener to automatically update the UI
+        db.collection('milestones')
+            .where('userId', '==', currentUser.uid)
+            .orderBy('date', 'asc')
+            .onSnapshot(snapshot => {
+                milestones = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    milestones.push({
+                        id: doc.id,
+                        ...data
+                    });
+                });
+                renderTimeline();
+                updateProgressSummary();
+                indexMessage.style.display = 'none';
+                needsIndex = false;
+            }, error => {
+                console.error('Error with indexed query:', error);
+                
+                if (error.code === 'failed-precondition') {
+                    needsIndex = true;
+                    indexMessage.style.display = 'block';
+                    
+                    db.collection('milestones')
+                        .where('userId', '==', currentUser.uid)
+                        .get()
+                        .then(snapshot => {
+                            milestones = [];
+                            snapshot.forEach(doc => {
+                                const data = doc.data();
+                                milestones.push({ id: doc.id, ...data });
+                            });
+                            milestones.sort((a, b) => new Date(a.date) - new Date(b.date));
+                            renderTimeline();
+                            updateProgressSummary();
+                            showToast('Using fallback loading. Create index for better performance.', 'success');
+                        });
+                } else {
+                    showToast('Error loading milestones: ' + error.message, 'error');
+                    timelineContainer.innerHTML = `<div class="empty-state"><h3>Error loading milestones</h3></div>`;
+                }
+            });
+    }
+
+    function renderTimeline() {
+      const filterValue = statusFilter.value;
+      let filteredMilestones = milestones;
+      
+      if (filterValue !== 'all') {
+        filteredMilestones = milestones.filter(m => m.status === filterValue);
+      }
+      
+      if (filteredMilestones.length === 0) {
+        timelineContainer.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-road"></i>
+            <h3>No milestones found</h3>
+            <p>${filterValue === 'all' ? 'Add your first milestone to start!' : 'No milestones with this status'}</p>
+          </div>
+        `;
+        return;
+      }
+      
+      timelineContainer.innerHTML = '';
+      
+      filteredMilestones.forEach(milestone => {
+        const milestoneEl = document.createElement('div');
+        milestoneEl.className = `milestone ${milestone.status}`;
+        
+        const dateObj = new Date(milestone.date);
+        const formattedDate = dateObj.toLocaleDateString('en-US', { 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        });
+        
+        milestoneEl.innerHTML = `
+          <div class="milestone-header">
+            <div>
+              <div class="milestone-title">${milestone.title}</div>
+              <div class="milestone-date">${formattedDate}</div>
+            </div>
+            <span class="milestone-status status-${milestone.status}">
+              ${milestone.status.replace('-', ' ')}
+            </span>
+          </div>
+          ${milestone.description ? `<p>${milestone.description}</p>` : ''}
+          <div class="milestone-actions">
+            <button class="btn btn-sm btn-edit" onclick="editMilestone('${milestone.id}')">
+              <i class="fas fa-edit"></i> Edit
+            </button>
+            <button class="btn btn-sm btn-delete" onclick="deleteMilestone('${milestone.id}')">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+            <select class="form-control" onchange="updateMilestoneStatus('${milestone.id}', this.value)" style="margin-left: auto; width: auto;">
+              <option value="upcoming" ${milestone.status === 'upcoming' ? 'selected' : ''}>Upcoming</option>
+              <option value="in-progress" ${milestone.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+              <option value="completed" ${milestone.status === 'completed' ? 'selected' : ''}>Completed</option>
+            </select>
+          </div>
+        `;
+        
+        timelineContainer.appendChild(milestoneEl);
+      });
+    }
+
+    function updateProgressSummary() {
+      const upcoming = milestones.filter(m => m.status === 'upcoming').length;
+      const inProgress = milestones.filter(m => m.status === 'in-progress').length;
+      const completed = milestones.filter(m => m.status === 'completed').length;
+      
+      upcomingCount.textContent = upcoming;
+      inProgressCount.textContent = inProgress;
+      completedCount.textContent = completed;
+    }
+
+    function updateMilestoneStatus(milestoneId, newStatus) {
+      db.collection('milestones').doc(milestoneId).update({
+        status: newStatus
+      })
+      .then(() => {
+        showToast('Milestone status updated', 'success');
+      })
+      .catch(error => {
+        console.error('Error updating milestone status:', error);
+        showToast('Error updating milestone: ' + error.message, 'error');
+      });
+    }
+
+    function editMilestone(milestoneId) {
+      const milestone = milestones.find(m => m.id === milestoneId);
+      if (!milestone) return;
+      
+      document.getElementById('milestoneTitle').value = milestone.title;
+      document.getElementById('milestoneDate').value = milestone.date;
+      document.getElementById('milestoneDescription').value = milestone.description || '';
+      
+      // Update status selection
+      statusOptions.forEach(opt => opt.classList.remove('active'));
+      document.querySelector(`.status-option[data-status="${milestone.status}"]`).classList.add('active');
+      milestoneStatus.value = milestone.status;
+      
+      // Set editing mode
+      isEditing = true;
+      editingMilestoneId = milestoneId;
+      
+      // Update form button
+      const submitBtn = milestoneForm.querySelector('button[type="submit"]');
+      submitBtn.innerHTML = '<i class="fas fa-save"></i> Update Milestone';
+      
+      // Scroll to form
+      document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+      
+      showToast('Editing milestone: ' + milestone.title, 'success');
+    }
+
+    function updateMilestone(milestoneId, title, date, description, status) {
+      db.collection('milestones').doc(milestoneId).update({
+        title,
+        date,
+        description,
+        status
+      })
+      .then(() => {
+        resetForm();
+        showToast('Milestone updated successfully', 'success');
+      })
+      .catch(error => {
+        console.error('Error updating milestone:', error);
+        showToast('Error updating milestone: ' + error.message, 'error');
+      });
+    }
+
+    function deleteMilestone(milestoneId) {
+      if (confirm('Are you sure you want to delete this milestone?')) {
+        db.collection('milestones').doc(milestoneId).delete()
+          .then(() => {
+            showToast('Milestone deleted successfully', 'success');
+          })
+          .catch(error => {
+            console.error('Error deleting milestone:', error);
+            showToast('Error deleting milestone: ' + error.message, 'error');
+          });
+      }
+    }
+
+    function resetForm() {
+      milestoneForm.reset();
+      
+      // Reset status to default
+      statusOptions.forEach(opt => opt.classList.remove('active'));
+      document.querySelector('.status-option.in-progress').classList.add('active');
+      milestoneStatus.value = 'in-progress';
+      
+      // Reset editing mode
+      isEditing = false;
+      editingMilestoneId = null;
+      
+      // Reset form button
+      const submitBtn = milestoneForm.querySelector('button[type="submit"]');
+      submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Milestone';
+      
+      // Set default date to today
+      document.getElementById('milestoneDate').valueAsDate = new Date();
+    }
+
+    // Utility functions
+    function showToast(message, type) {
+      toast.textContent = message;
+      toast.className = 'toast';
+      toast.classList.add(type, 'show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Make functions available globally for inline event handlers
+    window.editMilestone = editMilestone;
+    window.deleteMilestone = deleteMilestone;
+    window.updateMilestoneStatus = updateMilestoneStatus;
+  </script>
+</body>
+</html>
